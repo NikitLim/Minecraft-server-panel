@@ -1,110 +1,76 @@
-/** На обзоре показываем живые показатели без кнопок демо-режима. */
-function startMonitoring() {
-  const note = document.querySelector(".demo-note");
-  const version = document.querySelector(".main_panel_text p");
-  const latency = document.querySelector('[data-metric="tps"]');
-  const limits = { players: 1, cpu: 100, ram: 1, responseMs: 250 };
-  const monitor = createCharts(limits);
-  let lastStatus;
-  serverInfo.players = [];
-
-  document.querySelectorAll(".main_div h2.header_main").forEach((title) => {
-    title.textContent = title.textContent.replace(" · Демо", "");
-  });
-  document.querySelector(".header_admin").textContent = "Мониторинг";
-  document.querySelector(".main_panel_text h2").textContent = "Minecraft Java";
-  document.querySelector(".main_panel_buttons").hidden = true;
-  document.querySelector('[data-page="backups"] p').textContent =
-    "Резервные копии недоступны в режиме мониторинга.";
-  const settings = document.querySelector('[data-page="settings"] p');
-  settings.textContent =
-    "Панель работает только в режиме мониторинга. Ключ открывает доступ к журналу.  ";
-  const demo = document.createElement("a");
-  demo.href = "/demo";
-  demo.textContent = "Открыть демо";
-  settings.append(demo);
-  latency.dataset.metric = "responseMs";
-  latency.querySelector("p").textContent = "Ответ";
-  latency
-    .querySelector("svg")
-    .setAttribute("aria-label", "Время ответа в миллисекундах");
-  version.textContent = "Запрашиваем версию…";
-  serverStatus.textContent = "Подключение…";
-  serverStatus.className = "restarting";
-  note.textContent = "Ожидаем первый ответ Minecraft…";
-  results.textContent = "Загружаем игроков…";
-
-  /** Отсутствующий замер обозначаем прочерком, чтобы отличить его от нуля. */
-  function updateCard(value, bar, amount, max, label) {
-    value.textContent = amount == null ? "—" : label;
-    bar.style.width =
-      amount == null || !max ? "0%" : Math.min(100, (amount / max) * 100) + "%";
-  }
-
-  /** Применяем один ответ целиком, чтобы карточки и графики совпадали. */
-  function display(data) {
-    const status = data ? "Online" : "Нет связи";
-    serverStatus.textContent = status;
-    serverStatus.className = data
-      ? "main_panel_text_status-active"
-      : "main_panel_text_status-inactive";
-    if (lastStatus !== status) {
-      logStatus(status);
-      lastStatus = status;
-    }
-    version.textContent = data ? "Версия " + data.version : "Сервер не ответил";
-    const {
-      players = [],
-      online = null,
-      maxPlayers = null,
-      ram = null,
-      maxRam = null,
-      cpu = null,
-      responseMs = null,
-    } = data ?? {};
-    serverInfo.players = players;
-    serverInfo.online = online;
-    renderPlayers();
-    limits.players = maxPlayers || Math.max(1, online);
-    limits.ram = maxRam || 1;
-    limits.responseMs = Math.max(limits.responseMs, responseMs);
-    updateCard(
-      playerCount,
-      playerProgressBar,
-      online,
-      maxPlayers,
-      `${online} / ${maxPlayers ?? "—"}`,
-    );
-    updateCard(cpuUsage, cpuProgressBar, cpu, 100, `${cpu}%`);
-    updateCard(ramUsage, ramProgressBar, ram, maxRam, `${ram} / ${maxRam} ГиБ`);
-    updateCard(
-      tpsValue,
-      tpsProgressBar,
-      responseMs,
-      limits.responseMs,
-      `${responseMs} мс`,
-    );
-    monitor.record({ players: online, ram, cpu, responseMs });
-    const time = new Date().toLocaleTimeString("ru-RU");
-    note.textContent = data
-      ? `Обновлено в ${time} · Интервал 5 с · CPU и RAM контейнера относительно ресурсов хоста. Ответ включает установку соединения.`
-      : "Не удалось получить статус. Повторяем запрос каждые 5 секунд.";
-    if (data && cpu == null) note.textContent += " Ожидаем данные по SSH.";
-  }
-
-  /** Не запускаем второй запрос, пока первый ещё выполняется. */
+/** Ждём окончания запроса, чтобы медленный сервер не создавал очередь. */
+function startMonitoring(display) {
   async function poll() {
-    let data = null;
+    let status = null;
     try {
       const response = await fetch("/api/status", {
         signal: AbortSignal.timeout(6000),
       });
-      if (response.ok) data = await response.json();
+      if (response.ok) status = await response.json();
     } catch {
-      // При потере сети панель продолжит опрашивать локальный API.
+      // В случае потери связи оставляем панель открытой и повторяем запрос.
     }
-    display(data);
+    display(status);
     setTimeout(poll, 5000);
   }
   poll();
+}
+
+/** Статическая демоверсия не подключается к API или журналу настоящего сервера. */
+function startDemo(display, charts) {
+  document.querySelector(".stamp").textContent = "Демо · ";
+  document.querySelector(".brand").title = "Демонстрационные данные";
+  const status = {
+    version: "26.3",
+    players: demoPlayers,
+    online: 4,
+    maxPlayers: 20,
+    cpu: 24,
+    ram: 4.87,
+    maxRam: 7.63,
+    responseMs: 17,
+  };
+  // Начальные точки повторяют форму графиков в макете.
+  const [online, cpu, ram, response] = [
+    [
+      1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2, 2, 2, 3,
+      3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+    ],
+    [
+      16, 15, 19, 13, 16, 15, 19, 27, 25, 24, 16, 17, 14, 15, 21, 19, 26, 32,
+      28, 34, 41, 26, 25, 16, 15, 21, 23, 17, 15, 17, 23, 22, 18, 24, 27, 36,
+      32, 29, 25, 19, 24,
+    ],
+    [
+      11, 14, 15, 14, 16, 17, 19, 20, 19, 20, 20, 22, 24, 23, 25, 23, 25, 26,
+      24, 26, 28, 29, 31, 32, 31, 25, 23, 25, 24, 27, 26, 29, 32, 31, 34, 35,
+      34, 38, 37, 35, 36,
+    ],
+    [
+      9, 11, 8, 7, 10, 9, 13, 12, 8, 8, 11, 24, 15, 11, 10, 12, 11, 9, 10, 9,
+      13, 11, 14, 11, 16, 27, 17, 10, 9, 8, 14, 11, 10, 8, 10, 12, 9, 11, 9, 10,
+      12,
+    ],
+  ];
+
+  const now = Date.now();
+  const history = [];
+  for (let i = 0; i < 80; i++) {
+    const j = i % 40;
+    history.push({
+      time: now - (80 - i) * 1500,
+      online: online[j],
+      cpu: cpu[j],
+      ram: 4.87 + (ram[j] - 36) * 0.02,
+      responseMs: response[j] + 5,
+    });
+  }
+  charts.seed(history);
+  display(status);
+  setInterval(() => {
+    status.cpu = 15 + Math.round(Math.random() * 22);
+    status.ram = 4.8 + Math.random() * 0.16;
+    status.responseMs = 13 + Math.round(Math.random() * 8);
+    display(status);
+  }, 5000);
 }

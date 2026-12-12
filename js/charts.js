@@ -1,87 +1,101 @@
-/**
- * Создаёт графики с общей историей замеров. В limits заданы верхние границы
- * шкал.
- */
-function createCharts(limits) {
-  const period = document.getElementById("period");
-  const cards = document.querySelectorAll("[data-metric]");
-  const maxPeriod = Math.max(
-    ...Array.from(period.options, (option) => Number(option.value)),
-  );
+/** Общая история для обзора и графика на странице игроков. */
+function createCharts() {
+  const controls = document.querySelectorAll("#period button");
+  const series = [
+    ["online", "Игроки", "users"],
+    ["cpu", "Процессор", "cpu"],
+    ["ram", "Память", "database"],
+    ["responseMs", "Время ответа", "clock"],
+  ];
+  const cards = [];
+  const maxAge =
+    Math.max(...Array.from(controls, (btn) => Number(btn.value))) * 1000;
+  let period = 60000;
   let samples = [];
 
-  /**
-   * Сохраняет значения на момент замера. Для графика онлайна достаточно числа
-   * игроков.
-   */
-  function snapshot({ players, cpu, ram, tps, responseMs }, time) {
-    return {
-      time,
-      players: Array.isArray(players) ? players.length : players,
-      cpu,
-      ram,
-      tps,
-      responseMs,
-    };
+  /** У каждого SVG свой градиент, включая дополнительный график онлайна. */
+  function createCard(container, [key, title, icon]) {
+    const el = document
+      .getElementById("metric")
+      .content.firstElementChild.cloneNode(true);
+    el.dataset.metric = key;
+    el.querySelector("h3 span").textContent = title;
+    el.querySelector("i").classList.add("i-" + icon);
+    const id = "gradient-" + cards.length;
+    el.querySelector("linearGradient").id = id;
+    el.querySelector(".area").setAttribute("fill", "url(#" + id + ")");
+    el.classList.add("no-data");
+    container.append(el);
+    cards.push(el);
   }
 
-  /**
-   * Загружает начальную историю от старых замеров к новым. Графики появятся
-   * при первом вызове record.
-   */
-  function seed(history) {
-    samples = history.map(({ metrics, time }) => snapshot(metrics, time));
+  /** Размер графика отражает разброс значений за выбранный период. */
+  function draw(card, points, key) {
+    const values = points.map((point) => point[key]);
+    const low = Math.min(...values),
+      high = Math.max(...values);
+    const line = [];
+    let lastY;
+    for (const point of points) {
+      const x = 259 - ((points.at(-1).time - point.time) / period) * 259;
+      const y =
+        high === low ? 28 : 51 - ((point[key] - low) / (high - low)) * 45;
+      if (lastY !== undefined && key === "online") line.push(x + "," + lastY);
+      line.push(x + "," + y);
+      lastY = y;
+    }
+    const path = "M" + line.join(" L");
+    const firstX = line[0].split(",")[0];
+    card.querySelector(".line").setAttribute("d", path);
+    card
+      .querySelector(".area")
+      .setAttribute("d", path + " L259,56 L" + firstX + ",56 Z");
+    card.querySelector("circle").setAttribute("cy", lastY);
   }
 
-  /**
-   * Добавляет замер и обновляет графики. Хранит данные за самый длинный
-   * период, чтобы можно было менять масштаб.
-   */
-  function record(metrics) {
-    const time = Date.now();
-    samples.push(snapshot(metrics, time));
-    samples = samples.filter((sample) => sample.time >= time - maxPeriod);
-    draw();
-  }
-
-  /**
-   * Переводит замеры за выбранный период в координаты SVG. Последний замер
-   * находится у правого края.
-   */
-  function draw() {
-    if (!samples.length) return;
-    const duration = Number(period.value);
-    const start = samples.at(-1).time - duration;
-    const visible = samples.filter((sample) => sample.time >= start);
-
+  /** После пропуска начинаем новую линию. Не подменяем недоступные замеры нулём. */
+  function render() {
+    const last = samples.at(-1);
+    if (!last) return;
+    const visible = samples.filter((p) => last.time - p.time <= period);
     for (const card of cards) {
       const key = card.dataset.metric;
-      // После разрыва связи начинаем линию заново, чтобы не соединять пропуски.
-      const lastGap = visible.findLastIndex((sample) => sample[key] == null);
-      const series = visible.slice(lastGap + 1);
-      card.querySelector(".chart-axis span").textContent =
-        `−${duration / 1000} с`;
-      if (!series.length) {
-        card.querySelector("polyline").removeAttribute("points");
-        card.querySelector("polygon").removeAttribute("points");
-        continue;
-      }
-      const points = series.map((sample) => {
-        // SVG отсчитывает высоту сверху. Оставляем по 5 единиц для краёв линии.
-        const x = ((sample.time - start) / duration) * 300;
-        const y = 95 - (sample[key] / limits[key]) * 90;
-        return `${x.toFixed(2)},${y.toFixed(2)}`;
-      });
-      const line = points.join(" ");
-      // Замыкаем область под линией двумя точками на нижней границе графика.
-      const firstX = ((series[0].time - start) / duration) * 300;
-      card.querySelector("polyline").setAttribute("points", line);
-      card
-        .querySelector("polygon")
-        .setAttribute("points", `${firstX},95 ${line} 300,95`);
+      const amount = last[key];
+      const units = {
+        online: last.maxPlayers ? "/ " + last.maxPlayers : "",
+        cpu: "%",
+        ram: last.maxRam ? "/ " + format(last.maxRam) + " ГиБ" : "ГиБ",
+        responseMs: "мс",
+      };
+      card.querySelector("strong").textContent = format(amount);
+      card.querySelector("p span").textContent =
+        amount == null ? "" : units[key];
+      card.classList.toggle("no-data", amount == null);
+      if (amount == null) continue;
+      const gap = visible.findLastIndex((p) => p[key] == null);
+      draw(card, visible.slice(gap + 1), key);
     }
   }
 
-  period.addEventListener("change", draw);
-  return { record, seed, maxPeriod };
+  function record(snapshot) {
+    samples.push(snapshot);
+    samples = samples.filter((p) => snapshot.time - p.time <= maxAge);
+    render();
+  }
+  for (const item of series) createCard(document.querySelector(".cards"), item);
+  createCard(document.getElementById("playerChart"), series[0]);
+  for (const button of controls) {
+    button.addEventListener("click", () => {
+      period = Number(button.value) * 1000;
+      for (const btn of controls)
+        btn.setAttribute("aria-pressed", String(btn === button));
+      render();
+    });
+  }
+  return {
+    record,
+    seed(history) {
+      samples = history;
+    },
+  };
 }

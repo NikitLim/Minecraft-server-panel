@@ -2,7 +2,8 @@
 <html lang="ru" data-mode="demo">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0f15" />
     <title>MinePanel</title>
     <link rel="icon" href="assets/main_icon.png" />
     <link rel="stylesheet" href="css/style.css" />
@@ -12,302 +13,194 @@
     <script src="js/console.js" defer></script>
   </head>
   <body>
-    <header class="header">
-      <div class="header_div">
-        <img src="assets/main_icon.png" class="header_icon" alt="" />
-        <h1 class="header_main">MinePanel</h1>
-      </div>
-
-      <div class="header_text">
-        <p>Панель мониторинга</p>
-        <p>Minecraft-сервера</p>
-      </div>
-      <div>
-        <p class="header_admin">Администратор</p>
+    <header>
+      <div class="container header-content">
+        <a href="#overview" class="brand"
+          ><i class="icon i-box" aria-hidden="true"></i
+          ><span>Mine<b>Panel</b></span></a
+        >
+        <nav aria-label="Разделы">
+          <a href="#overview"
+            ><i class="icon i-activity" aria-hidden="true"></i>Обзор</a
+          >
+          <a href="#players"
+            ><i class="icon i-users" aria-hidden="true"></i>Игроки</a
+          >
+          <a href="#console"
+            ><i class="icon i-terminal" aria-hidden="true"></i>Консоль</a
+          >
+        </nav>
+        <div class="updated">
+          <i class="icon i-refresh-cw" aria-hidden="true"></i
+          ><span class="stamp">Обновлено в </span><time id="updated">—</time>
+        </div>
       </div>
     </header>
-
-    <main class="main">
-      <nav class="acide" aria-label="Разделы панели">
-        <ul class="acide_ul">
-          <li class="acide_li">
-            <img src="assets/main-menu.png" class="acide_icon" alt="" />
-            <a href="#overview">Обзор</a>
-          </li>
-          <li class="acide_li">
-            <img src="assets/people.png" class="acide_icon" alt="" />
-            <a href="#players">Игроки</a>
-          </li>
-          <li class="acide_li">
-            <img src="assets/console.png" class="acide_icon" alt="" />
-            <a href="#console">Консоль</a>
-          </li>
-          <li class="acide_li">
-            <img src="assets/copies.png" class="acide_icon" alt="" />
-            <a href="#backups">Копии</a>
-          </li>
-          <li class="acide_li">
-            <img src="assets/settings.png" class="acide_icon" alt="" />
-            <a href="#settings">Настройки</a>
-          </li>
-        </ul>
-      </nav>
-      <section class="main_div" data-page="overview">
-        <h2 class="header_main">Обзор сервера · Демо</h2>
-        <div class="main_panel">
-          <div class="main_panel_icon_div">
-            <img src="assets/main_icon.png" class="main_panel_icon" alt="" />
-          </div>
-          <div class="main_panel_text">
-            <h2>Survival Server</h2>
-            <p>Minecraft Vanilla 1.21.3</p>
-            <p
-              class="main_panel_text_status-active"
-              id="serverStatus"
-              role="status"
-            >
-              Online
-            </p>
-          </div>
-          <div class="main_panel_buttons">
-            <button class="main_panel_buttons_start" id="startButton">
-              <img
-                src="assets/start_server.png"
-                class="main_panel_buttons_icon"
-                alt=""
-              />
-              <p>Запустить</p>
-            </button>
-            <button class="main_panel_buttons_stop" id="stopButton">
-              <img
-                src="assets/stop_server.png"
-                class="main_panel_buttons_icon"
-                alt=""
-              />
-              <p>Стоп</p>
-            </button>
-            <button class="main_panel_buttons_restart" id="restartButton">
-              <img
-                src="assets/restart.png"
-                class="main_panel_buttons_icon_restart"
-                alt=""
-              />
-              <p>Рестарт</p>
-            </button>
-          </div>
+    <main class="container">
+      <section data-page="overview">
+        <div class="banner">
+          <span class="badge" data-status>Подключение…</span>
+          <h1>Survival Server</h1>
+          <p>
+            <i class="icon i-server" aria-hidden="true"></i>Minecraft Java
+            Edition <span data-version></span>
+          </p>
         </div>
-        <div class="metrics-heading">
-          <h3>Показатели сервера</h3>
-          <label
-            >Период
-            <select id="period">
-              <option value="30000">30 секунд</option>
-              <option value="60000" selected>1 минута</option>
-              <option value="120000">2 минуты</option>
-            </select>
-          </label>
+        <section class="metrics">
+          <div class="metrics-heading">
+            <h2>Показатели<span> сервера</span></h2>
+            <div id="period" aria-label="Период графиков" role="group">
+              <button value="30" aria-pressed="false">30 сек</button>
+              <button value="60" aria-pressed="true">1 мин</button>
+              <button value="120" aria-pressed="false">2 мин</button>
+            </div>
+          </div>
+          <div class="cards"></div>
+        </section>
+        <div class="activity">
+          <section class="panel recent">
+            <div class="section-head">
+              <h2>Журнал сервера</h2>
+              <a href="#console"
+                >Вся консоль<i class="icon i-arrow-right" aria-hidden="true"></i
+              ></a>
+            </div>
+            <div id="summary"><p class="empty">Загрузка событий…</p></div>
+          </section>
+          <section class="panel roster">
+            <div class="section-head">
+              <h2>Игроки онлайн</h2>
+              <a href="#players"
+                >Все игроки<i class="icon i-arrow-right" aria-hidden="true"></i
+              ></a>
+            </div>
+            <ul id="shortPlayers" class="players"></ul>
+          </section>
         </div>
-        <div class="main_panel_info">
-          <div class="main_panel_info_card" data-metric="players">
-            <div class="main_panel_info_card_header">
-              <img
-                src="assets/people.png"
-                class="main_panel_info_card_icon"
-                alt=""
-              />
-              <p>Игроки</p>
-            </div>
-            <p class="main_panel_info_card_text" id="playerCount">—</p>
-            <div class="main_panel_info_card_progress">
-              <div
-                class="main_panel_info_card_progress_bar"
-                id="playerProgressBar"
-              ></div>
-            </div>
-            <svg
-              viewBox="0 0 300 100"
-              preserveAspectRatio="none"
-              role="img"
-              aria-label="График: Игроки"
-            >
-              <path d="M0 5H300 M0 50H300 M0 95H300" class="grid-lines" />
-              <polygon />
-              <polyline />
-            </svg>
-            <div class="chart-axis"><span>−60 с</span><span>Сейчас</span></div>
-          </div>
-
-          <div class="main_panel_info_card" data-metric="cpu">
-            <div class="main_panel_info_card_header">
-              <img
-                src="assets/CPU.png"
-                class="main_panel_info_card_icon"
-                alt=""
-              />
-              <p>CPU</p>
-            </div>
-            <p class="main_panel_info_card_text" id="cpuUsage">—</p>
-            <div class="main_panel_info_card_progress">
-              <div
-                class="main_panel_info_card_progress_bar"
-                id="cpuProgressBar"
-              ></div>
-            </div>
-            <svg
-              viewBox="0 0 300 100"
-              preserveAspectRatio="none"
-              role="img"
-              aria-label="График: CPU"
-            >
-              <path d="M0 5H300 M0 50H300 M0 95H300" class="grid-lines" />
-              <polygon />
-              <polyline />
-            </svg>
-            <div class="chart-axis"><span>−60 с</span><span>Сейчас</span></div>
-          </div>
-
-          <div class="main_panel_info_card" data-metric="ram">
-            <div class="main_panel_info_card_header">
-              <img
-                src="assets/RAM.png"
-                class="main_panel_info_card_icon"
-                alt=""
-              />
-              <p>RAM</p>
-            </div>
-            <p class="main_panel_info_card_text" id="ramUsage">—</p>
-            <div class="main_panel_info_card_progress">
-              <div
-                class="main_panel_info_card_progress_bar"
-                id="ramProgressBar"
-              ></div>
-            </div>
-            <svg
-              viewBox="0 0 300 100"
-              preserveAspectRatio="none"
-              role="img"
-              aria-label="График: RAM"
-            >
-              <path d="M0 5H300 M0 50H300 M0 95H300" class="grid-lines" />
-              <polygon />
-              <polyline />
-            </svg>
-            <div class="chart-axis"><span>−60 с</span><span>Сейчас</span></div>
-          </div>
-
-          <div class="main_panel_info_card" data-metric="tps">
-            <div class="main_panel_info_card_header">
-              <img
-                src="assets/speed.png"
-                class="main_panel_info_card_icon"
-                alt=""
-              />
-              <p>TPS</p>
-            </div>
-            <p class="main_panel_info_card_text" id="tpsValue">—</p>
-            <div class="main_panel_info_card_progress">
-              <div
-                class="main_panel_info_card_progress_bar"
-                id="tpsProgressBar"
-              ></div>
-            </div>
-            <svg
-              viewBox="0 0 300 100"
-              preserveAspectRatio="none"
-              role="img"
-              aria-label="График: TPS"
-            >
-              <path d="M0 5H300 M0 50H300 M0 95H300" class="grid-lines" />
-              <polygon />
-              <polyline />
-            </svg>
-            <div class="chart-axis"><span>−60 с</span><span>Сейчас</span></div>
-          </div>
-        </div>
-        <small class="demo-note"
-          >Демо-данные · Обновление каждые 2 секунды</small
-        >
       </section>
-      <section class="main_div" data-page="players" hidden>
-        <h2 class="header_main">Игроки · Демо</h2>
-        <label for="search">Поиск по нику</label>
-        <input id="search" type="search" placeholder="Например, Alex" />
-        <p id="results" role="status"></p>
-        <ul id="playerList"></ul>
+      <section data-page="players" hidden>
+        <div class="page-heading">
+          <h1>Игроки</h1>
+          <div>
+            <i class="icon i-server" aria-hidden="true"></i>Survival Server
+            <span class="badge" data-status>Подключение…</span>
+          </div>
+        </div>
+        <div class="players-view">
+          <div class="panel">
+            <div class="section-head">
+              <h2 id="onlineCount">Онлайн</h2>
+              <label class="field"
+                ><i class="icon i-search" aria-hidden="true"></i
+                ><input
+                  type="search"
+                  id="search"
+                  placeholder="Поиск по нику"
+                  aria-label="Поиск по нику"
+                  autocomplete="off"
+              /></label>
+            </div>
+            <ul id="playerList" class="players"></ul>
+            <p id="results" role="status"></p>
+          </div>
+          <aside>
+            <div class="banner">
+              <span class="badge" data-status>Подключение…</span>
+              <h2>Survival Server</h2>
+              <p>
+                <i class="icon i-server" aria-hidden="true"></i>Minecraft Java
+                Edition <span data-version></span>
+              </p>
+            </div>
+            <div id="playerChart"></div>
+          </aside>
+        </div>
       </section>
-      <section class="main_div" data-page="console" hidden>
-        <h2 class="header_main">Консоль · Демо</h2>
-        <div id="consolePanel" hidden>
-          <form id="unlockConsole" class="unlock-box">
-            <h3>Просмотр журнала</h3>
+      <section data-page="console" hidden>
+        <div class="page-heading">
+          <h1>Консоль</h1>
+          <div>
+            <i class="icon i-server" aria-hidden="true"></i>Survival Server
+            <span class="badge" data-status>Подключение…</span>
+          </div>
+        </div>
+        <div class="panel access" id="access" hidden>
+          <form id="unlockConsole">
+            <div class="lock">
+              <i class="icon i-lock" aria-hidden="true"></i>
+            </div>
+            <h2>Доступ к журналу</h2>
             <p>
-              Введи значение <code>CONSOLE_KEY</code> из файла
-              <code>.env</code> в папке MinePanel. Ключ открывает доступ к
-              журналу сервера.
+              Введи ключ <code>CONSOLE_KEY</code> из файла <code>.env</code> в
+              папке MinePanel. Он открывает только просмотр журнала.
             </p>
-            <div class="console-row">
-              <input
+            <label class="field"
+              ><i class="icon i-lock" aria-hidden="true"></i
+              ><input
                 type="password"
                 id="consoleKey"
                 aria-label="Ключ консоли"
                 placeholder="Ключ консоли"
                 autocomplete="off"
                 required
-              />
-              <button>Открыть</button>
-            </div>
-            <label class="remember-console"
+            /></label>
+            <label class="check"
               ><input id="rememberConsole" type="checkbox" checked /> Запомнить
               на 7 дней</label
             >
+            <button type="submit">
+              Открыть журнал
+              <i class="icon i-arrow-right" aria-hidden="true"></i>
+            </button>
             <p role="alert" id="unlockError"></p>
           </form>
-          <div id="terminal" hidden>
-            <div class="console-tools">
-              <span id="logState" role="status">Подключение…</span>
-              <label
-                ><input type="checkbox" id="followLog" checked />
-                Автопрокрутка</label
-              >
-              <button id="clearLog">Очистить экран</button>
-              <button id="lockConsole">Выйти</button>
-            </div>
-            <div class="terminal-body">
-              <div
-                id="logLines"
-                role="log"
-                tabindex="0"
-                aria-label="Журнал сервера"
-              ></div>
-            </div>
-            <p class="console-help">
-              Только чтение · Обновление каждые 2 секунды
-            </p>
+          <div class="scenery" aria-hidden="true"></div>
+        </div>
+        <div id="terminal" class="panel" hidden>
+          <div class="console-tools">
+            <span id="logState" role="status">Подключение…</span>
+            <label class="check"
+              ><input
+                type="checkbox"
+                id="followLog"
+                role="switch"
+                checked
+              />Автопрокрутка</label
+            >
+            <button id="clearLog">Очистить экран</button>
+            <button id="lockConsole">
+              <i class="icon i-lock" aria-hidden="true"></i> Выйти
+            </button>
+          </div>
+          <div
+            id="logLines"
+            role="log"
+            tabindex="0"
+            aria-label="Журнал сервера"
+          ></div>
+          <div class="console-footer">
+            <span>Только чтение</span
+            ><span id="logInterval">Обновление каждые 2 секунды</span>
           </div>
         </div>
-        <details id="panelEvents">
-          <summary>События панели</summary>
-          <ol id="events" role="log"></ol>
-        </details>
-      </section>
-      <section class="main_div" data-page="backups" hidden>
-        <h2 class="header_main">Копии · Демо</h2>
-        <p>
-          Сервер не подключён. Просмотр и создание резервных копий пока
-          недоступны.
-        </p>
-        <a href="#overview">Вернуться к обзору</a>
-      </section>
-      <section class="main_div" data-page="settings" hidden>
-        <h2 class="header_main">Настройки · Демо</h2>
-        <p>
-          <label
-            ><input id="confirmActions" type="checkbox" /> Запрашивать
-            подтверждение остановки и перезапуска до перезагрузки
-            страницы</label
-          >
-        </p>
       </section>
     </main>
+    <template id="metric">
+      <article class="panel metric">
+        <h3><i class="icon" aria-hidden="true"></i><span></span></h3>
+        <p><strong>—</strong><span></span></p>
+        <svg viewBox="0 0 264 56" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0" stop-color="currentColor" stop-opacity=".25" />
+              <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path class="area" />
+          <path class="line" />
+          <circle r="3.5" cx="259" cy="28" />
+        </svg>
+      </article>
+    </template>
   </body>
 </html>

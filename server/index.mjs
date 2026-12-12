@@ -14,6 +14,8 @@ const types = {
   css: "text/css",
   js: "text/javascript",
   png: "image/png",
+  svg: "image/svg+xml",
+  woff2: "font/woff2",
 };
 let cached,
   expires = 0;
@@ -67,7 +69,9 @@ const app = createServer(async (req, res) => {
   const index = ["/", "/demo", "/index.html"].includes(path);
   if (
     !index &&
-    !/^\/(assets\/[\w-]+\.png|js\/[\w-]+\.js|css\/style\.css)$/.test(path)
+    !/^\/(assets\/[\w-]+\.(?:png|svg|woff2)|js\/[\w-]+\.js|css\/style\.css)$/.test(
+      path,
+    )
   ) {
     res.writeHead(404).end();
     return;
