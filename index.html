@@ -26,31 +26,31 @@
     </header>
 
     <main class="main">
-        <aside class="acide">
+        <nav class="acide" aria-label="Разделы панели">
             <ul class="acide_ul">
                 <li class="acide_li">
                     <img src="assets/main-menu.png" class="acide_icon" alt="">
-                    <a href="#">Обзор</a>
+                    <a href="#overview">Обзор</a>
                 </li>
                 <li class="acide_li">
                     <img src="assets/people.png" class="acide_icon" alt="">
-                    <a href="#">Игроки</a>
+                    <a href="#players">Игроки</a>
                 </li>
                 <li class="acide_li">
                     <img src="assets/console.png" class="acide_icon" alt="">
-                    <a href="#">Консоль</a>
+                    <a href="#console">Консоль</a>
                 </li>
                 <li class="acide_li">
                     <img src="assets/copies.png" class="acide_icon" alt="">
-                    <a href="#">Копии</a>
+                    <a href="#backups">Копии</a>
                 </li>
                 <li class="acide_li">
                     <img src="assets/settings.png" class="acide_icon" alt="">
-                    <a href="#">Настройки</a>
+                    <a href="#settings">Настройки</a>
                 </li>
             </ul>
-        </aside>
-        <div class="main_div">
+        </nav>
+        <section class="main_div" data-page="overview">
             <h2 class="header_main"> 
                 Обзор сервера · Демо
             </h2>
@@ -136,12 +136,28 @@
                 </div>
 
             </div>
-        </div>
-        
+        </section>
+        <section class="main_div" data-page="players" hidden>
+            <h2 class="header_main">Игроки · Демо</h2>
+            <label for="search">Поиск по нику</label>
+            <input id="search" type="search" placeholder="Например, Alex">
+            <p id="results" role="status"></p>
+            <ul id="playerList"></ul>
+        </section>
+        <section class="main_div" data-page="console" hidden>
+            <h2 class="header_main">Консоль · Демо</h2>
+            <p>События панели с момента загрузки страницы. Ввод команд недоступен.</p>
+            <ol id="events" role="log"></ol>
+        </section>
+        <section class="main_div" data-page="backups" hidden>
+            <h2 class="header_main">Копии · Демо</h2>
+            <p>Сервер не подключён. Просмотр и создание резервных копий пока недоступны.</p>
+            <a href="#overview">Вернуться к обзору</a>
+        </section>
+        <section class="main_div" data-page="settings" hidden>
+            <h2 class="header_main">Настройки · Демо</h2>
+            <p><label><input id="confirmActions" type="checkbox"> Запрашивать подтверждение остановки и перезапуска до перезагрузки страницы</label></p>
+        </section>
     </main>
-
-    <footer>
-
-    </footer>
 </body>
 </html>
