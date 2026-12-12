@@ -1,163 +1,262 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MinePanel</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/charts.js" defer></script>
     <script src="js/script.js" defer></script>
-</head>
-<body>
+  </head>
+  <body>
     <header class="header">
-        <div class="header_div">
-            <img src="assets/main_icon.png" class="header_icon" alt="">
-            <h1 class="header_main">MinePanel</h1>
-        </div>
-        
-        <div class="header_text">
-            <p>Панель управления</p>
-            <p>Minecraft-сервером</p>
-        </div>
-        <div>
-            <p class="header_admin">
-                Администратор
-            </p>
-        </div>
+      <div class="header_div">
+        <img src="assets/main_icon.png" class="header_icon" alt="" />
+        <h1 class="header_main">MinePanel</h1>
+      </div>
+
+      <div class="header_text">
+        <p>Панель управления</p>
+        <p>Minecraft-сервером</p>
+      </div>
+      <div>
+        <p class="header_admin">Администратор</p>
+      </div>
     </header>
 
     <main class="main">
-        <nav class="acide" aria-label="Разделы панели">
-            <ul class="acide_ul">
-                <li class="acide_li">
-                    <img src="assets/main-menu.png" class="acide_icon" alt="">
-                    <a href="#overview">Обзор</a>
-                </li>
-                <li class="acide_li">
-                    <img src="assets/people.png" class="acide_icon" alt="">
-                    <a href="#players">Игроки</a>
-                </li>
-                <li class="acide_li">
-                    <img src="assets/console.png" class="acide_icon" alt="">
-                    <a href="#console">Консоль</a>
-                </li>
-                <li class="acide_li">
-                    <img src="assets/copies.png" class="acide_icon" alt="">
-                    <a href="#backups">Копии</a>
-                </li>
-                <li class="acide_li">
-                    <img src="assets/settings.png" class="acide_icon" alt="">
-                    <a href="#settings">Настройки</a>
-                </li>
-            </ul>
-        </nav>
-        <section class="main_div" data-page="overview">
-            <h2 class="header_main"> 
-                Обзор сервера · Демо
-            </h2>
-            <div class="main_panel">
-                <div class="main_panel_icon_div">
-                    <img src="assets/main_icon.png" class="main_panel_icon" alt="">
-                </div>
-                <div class="main_panel_text">
-                    <h2>
-                        Survival Server
-                    </h2>
-                    <p>
-                        Minecraft Vanilla 1.21.3
-                    </p>
-                    <p class="main_panel_text_status-active" id="serverStatus" role="status">
-                        Online
-                    </p>
-                </div>
-                <div class="main_panel_buttons">
-                    <button class="main_panel_buttons_start" id = "startButton">
-                        <img src="assets/start_server.png" class="main_panel_buttons_icon" alt="">
-                        <p>Запустить</p>
-                    </button>
-                    <button class="main_panel_buttons_stop" id="stopButton">
-                        <img src="assets/stop_server.png" class="main_panel_buttons_icon" alt="">
-                        <p>Стоп</p>
-                    </button>
-                    <button class="main_panel_buttons_restart" id="restartButton">
-                        <img src="assets/restart.png" class="main_panel_buttons_icon_restart" alt="">
-                        <p>Рестарт</p>
-                    </button>
-                </div>
+      <nav class="acide" aria-label="Разделы панели">
+        <ul class="acide_ul">
+          <li class="acide_li">
+            <img src="assets/main-menu.png" class="acide_icon" alt="" />
+            <a href="#overview">Обзор</a>
+          </li>
+          <li class="acide_li">
+            <img src="assets/people.png" class="acide_icon" alt="" />
+            <a href="#players">Игроки</a>
+          </li>
+          <li class="acide_li">
+            <img src="assets/console.png" class="acide_icon" alt="" />
+            <a href="#console">Консоль</a>
+          </li>
+          <li class="acide_li">
+            <img src="assets/copies.png" class="acide_icon" alt="" />
+            <a href="#backups">Копии</a>
+          </li>
+          <li class="acide_li">
+            <img src="assets/settings.png" class="acide_icon" alt="" />
+            <a href="#settings">Настройки</a>
+          </li>
+        </ul>
+      </nav>
+      <section class="main_div" data-page="overview">
+        <h2 class="header_main">Обзор сервера · Демо</h2>
+        <div class="main_panel">
+          <div class="main_panel_icon_div">
+            <img src="assets/main_icon.png" class="main_panel_icon" alt="" />
+          </div>
+          <div class="main_panel_text">
+            <h2>Survival Server</h2>
+            <p>Minecraft Vanilla 1.21.3</p>
+            <p
+              class="main_panel_text_status-active"
+              id="serverStatus"
+              role="status"
+            >
+              Online
+            </p>
+          </div>
+          <div class="main_panel_buttons">
+            <button class="main_panel_buttons_start" id="startButton">
+              <img
+                src="assets/start_server.png"
+                class="main_panel_buttons_icon"
+                alt=""
+              />
+              <p>Запустить</p>
+            </button>
+            <button class="main_panel_buttons_stop" id="stopButton">
+              <img
+                src="assets/stop_server.png"
+                class="main_panel_buttons_icon"
+                alt=""
+              />
+              <p>Стоп</p>
+            </button>
+            <button class="main_panel_buttons_restart" id="restartButton">
+              <img
+                src="assets/restart.png"
+                class="main_panel_buttons_icon_restart"
+                alt=""
+              />
+              <p>Рестарт</p>
+            </button>
+          </div>
+        </div>
+        <div class="metrics-heading">
+          <h3>Показатели сервера</h3>
+          <label
+            >Период
+            <select id="period">
+              <option value="30000">30 секунд</option>
+              <option value="60000" selected>1 минута</option>
+              <option value="120000">2 минуты</option>
+            </select>
+          </label>
+        </div>
+        <div class="main_panel_info">
+          <div class="main_panel_info_card" data-metric="players">
+            <div class="main_panel_info_card_header">
+              <img
+                src="assets/people.png"
+                class="main_panel_info_card_icon"
+                alt=""
+              />
+              <p>Игроки</p>
             </div>
-            <div class="main_panel_info">
-                <div class="main_panel_info_card">
-                    <div class="main_panel_info_card_header">
-                        <img src="assets/people.png" class="main_panel_info_card_icon" alt="">
-                        <p class="main_panel_info_card_header_text">Игроки</p>
-                    </div>
-                        <p class="main_panel_info_card_text" id="playerCount">
-                            3 / 20
-                        </p>
-                        <div class="main_panel_info_card_progress">
-                            <div class="main_panel_info_card_progress_bar" id="playerProgressBar"></div>
-                        </div>
-                    </div>
-                    <div class="main_panel_info_card">
-                        <div class="main_panel_info_card_header">
-                            <img src="assets/CPU.png" class="main_panel_info_card_icon" alt="">
-                            <p class="main_panel_info_card_header_text">CPU</p>
-                        </div>
-                        <p class="main_panel_info_card_text" id="cpuUsage">
-                            24%
-                        </p>
-                        <div class="main_panel_info_card_progress">
-                            <div class="main_panel_info_card_progress_bar" id="cpuProgressBar"></div>
-                        </div>
-                    </div>
-                    <div class="main_panel_info_card">
-                        <div class="main_panel_info_card_header">
-                            <img src="assets/RAM.png" class="main_panel_info_card_icon" alt="">
-                            <p class="main_panel_info_card_header_text">RAM</p>
-                        </div>
-                        <p class="main_panel_info_card_text" id ="ramUsage">
-                            3.2 / 8 GB
-                        </p>
-                        <div class="main_panel_info_card_progress">
-                            <div class="main_panel_info_card_progress_bar" id="ramProgressBar"></div>
-                        </div>
-                    </div>
-                    <div class="main_panel_info_card">
-                        <div class="main_panel_info_card_header">
-                            <img src="assets/speed.png" class="main_panel_info_card_icon" alt="">
-                            <p class="main_panel_info_card_header_text">TPS</p>
-                        </div>
-                        <p class="main_panel_info_card_text" id ="tpsValue">
-                            20.0
-                        </p>
-                        <div class="main_panel_info_card_progress">
-                            <div class="main_panel_info_card_progress_bar" id="tpsProgressBar"></div>
-                        </div>
-                    </div>
-                </div>
+            <p class="main_panel_info_card_text" id="playerCount">—</p>
+            <div class="main_panel_info_card_progress">
+              <div
+                class="main_panel_info_card_progress_bar"
+                id="playerProgressBar"
+              ></div>
+            </div>
+            <svg
+              viewBox="0 0 300 100"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="График: Игроки"
+            >
+              <path d="M0 5H300 M0 50H300 M0 95H300" class="grid-lines" />
+              <polygon />
+              <polyline />
+            </svg>
+            <div class="chart-axis"><span>−60 с</span><span>Сейчас</span></div>
+          </div>
 
+          <div class="main_panel_info_card" data-metric="cpu">
+            <div class="main_panel_info_card_header">
+              <img
+                src="assets/CPU.png"
+                class="main_panel_info_card_icon"
+                alt=""
+              />
+              <p>CPU</p>
             </div>
-        </section>
-        <section class="main_div" data-page="players" hidden>
-            <h2 class="header_main">Игроки · Демо</h2>
-            <label for="search">Поиск по нику</label>
-            <input id="search" type="search" placeholder="Например, Alex">
-            <p id="results" role="status"></p>
-            <ul id="playerList"></ul>
-        </section>
-        <section class="main_div" data-page="console" hidden>
-            <h2 class="header_main">Консоль · Демо</h2>
-            <p>События панели с момента загрузки страницы. Ввод команд недоступен.</p>
-            <ol id="events" role="log"></ol>
-        </section>
-        <section class="main_div" data-page="backups" hidden>
-            <h2 class="header_main">Копии · Демо</h2>
-            <p>Сервер не подключён. Просмотр и создание резервных копий пока недоступны.</p>
-            <a href="#overview">Вернуться к обзору</a>
-        </section>
-        <section class="main_div" data-page="settings" hidden>
-            <h2 class="header_main">Настройки · Демо</h2>
-            <p><label><input id="confirmActions" type="checkbox"> Запрашивать подтверждение остановки и перезапуска до перезагрузки страницы</label></p>
-        </section>
+            <p class="main_panel_info_card_text" id="cpuUsage">—</p>
+            <div class="main_panel_info_card_progress">
+              <div
+                class="main_panel_info_card_progress_bar"
+                id="cpuProgressBar"
+              ></div>
+            </div>
+            <svg
+              viewBox="0 0 300 100"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="График: CPU"
+            >
+              <path d="M0 5H300 M0 50H300 M0 95H300" class="grid-lines" />
+              <polygon />
+              <polyline />
+            </svg>
+            <div class="chart-axis"><span>−60 с</span><span>Сейчас</span></div>
+          </div>
+
+          <div class="main_panel_info_card" data-metric="ram">
+            <div class="main_panel_info_card_header">
+              <img
+                src="assets/RAM.png"
+                class="main_panel_info_card_icon"
+                alt=""
+              />
+              <p>RAM</p>
+            </div>
+            <p class="main_panel_info_card_text" id="ramUsage">—</p>
+            <div class="main_panel_info_card_progress">
+              <div
+                class="main_panel_info_card_progress_bar"
+                id="ramProgressBar"
+              ></div>
+            </div>
+            <svg
+              viewBox="0 0 300 100"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="График: RAM"
+            >
+              <path d="M0 5H300 M0 50H300 M0 95H300" class="grid-lines" />
+              <polygon />
+              <polyline />
+            </svg>
+            <div class="chart-axis"><span>−60 с</span><span>Сейчас</span></div>
+          </div>
+
+          <div class="main_panel_info_card" data-metric="tps">
+            <div class="main_panel_info_card_header">
+              <img
+                src="assets/speed.png"
+                class="main_panel_info_card_icon"
+                alt=""
+              />
+              <p>TPS</p>
+            </div>
+            <p class="main_panel_info_card_text" id="tpsValue">—</p>
+            <div class="main_panel_info_card_progress">
+              <div
+                class="main_panel_info_card_progress_bar"
+                id="tpsProgressBar"
+              ></div>
+            </div>
+            <svg
+              viewBox="0 0 300 100"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="График: TPS"
+            >
+              <path d="M0 5H300 M0 50H300 M0 95H300" class="grid-lines" />
+              <polygon />
+              <polyline />
+            </svg>
+            <div class="chart-axis"><span>−60 с</span><span>Сейчас</span></div>
+          </div>
+        </div>
+        <small class="demo-note"
+          >Демо-данные · Обновление каждые 2 секунды</small
+        >
+      </section>
+      <section class="main_div" data-page="players" hidden>
+        <h2 class="header_main">Игроки · Демо</h2>
+        <label for="search">Поиск по нику</label>
+        <input id="search" type="search" placeholder="Например, Alex" />
+        <p id="results" role="status"></p>
+        <ul id="playerList"></ul>
+      </section>
+      <section class="main_div" data-page="console" hidden>
+        <h2 class="header_main">Консоль · Демо</h2>
+        <p>
+          События панели с момента загрузки страницы. Ввод команд недоступен.
+        </p>
+        <ol id="events" role="log"></ol>
+      </section>
+      <section class="main_div" data-page="backups" hidden>
+        <h2 class="header_main">Копии · Демо</h2>
+        <p>
+          Сервер не подключён. Просмотр и создание резервных копий пока
+          недоступны.
+        </p>
+        <a href="#overview">Вернуться к обзору</a>
+      </section>
+      <section class="main_div" data-page="settings" hidden>
+        <h2 class="header_main">Настройки · Демо</h2>
+        <p>
+          <label
+            ><input id="confirmActions" type="checkbox" /> Запрашивать
+            подтверждение остановки и перезапуска до перезагрузки
+            страницы</label
+          >
+        </p>
+      </section>
     </main>
-</body>
+  </body>
 </html>

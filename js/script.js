@@ -1,11 +1,33 @@
 const demoMetrics = { cpu: 24, ram: 2, tps: 20 };
 const emptyMetrics = { cpu: 0, ram: 0, tps: 0 };
+const demoPlayers = [
+  "Alex",
+  "Steve",
+  "Birch",
+  "Pixel",
+  "Redstone",
+  "Moss",
+  "Quartz",
+  "Raven",
+  "Lime",
+  "Ember",
+  "Oak",
+  "Nova",
+  "Cloud",
+  "Bee",
+  "Fox",
+  "Sky",
+  "Echo",
+  "Pine",
+  "Rain",
+  "Ruby",
+];
 const serverInfo = {
-    status: "Online",
-    players: ["Alex", "Steve", "Birch", "Pixel", "Redstone", "Moss", "Quartz", "Raven", "Lime", "Ember", "Oak", "Nova"],
-    maxPlayers: 20,
-    maxRam: 8,
-    ...demoMetrics
+  status: "Online",
+  players: demoPlayers.slice(0, 12),
+  maxPlayers: demoPlayers.length,
+  maxRam: 8,
+  ...demoMetrics,
 };
 
 const stopButton = document.getElementById("stopButton");
@@ -27,85 +49,162 @@ const results = document.getElementById("results");
 const events = document.getElementById("events");
 const confirmActions = document.getElementById("confirmActions");
 
+const charts = createCharts({
+  players: serverInfo.maxPlayers,
+  cpu: 100,
+  ram: serverInfo.maxRam,
+  tps: 20,
+});
+
 function renderPlayers() {
-    const query = search.value.trim().toLowerCase();
-    const matches = serverInfo.players.filter(name => name.toLowerCase().includes(query));
-    results.textContent = serverInfo.players.length
-        ? `Найдено: ${matches.length} из ${serverInfo.players.length}`
-        : "Сейчас на сервере нет игроков";
-    playerList.replaceChildren(...matches.map(name => {
-        const item = document.createElement("li");
-        item.textContent = name;
-        return item;
-    }));
+  const query = search.value.trim().toLowerCase();
+  const matches = serverInfo.players.filter((name) =>
+    name.toLowerCase().includes(query),
+  );
+  results.textContent = serverInfo.players.length
+    ? `Найдено: ${matches.length} из ${serverInfo.players.length}`
+    : "Сейчас на сервере нет игроков";
+  playerList.replaceChildren(
+    ...matches.map((name) => {
+      const item = document.createElement("li");
+      item.textContent = name;
+      return item;
+    }),
+  );
 }
 
 function logStatus() {
-    const entry = document.createElement("li");
-    entry.textContent = `${new Date().toLocaleTimeString("ru-RU")}  ${serverInfo.status}`;
-    events.prepend(entry);
+  const entry = document.createElement("li");
+  entry.textContent = `${new Date().toLocaleTimeString("ru-RU")}  ${serverInfo.status}`;
+  events.prepend(entry);
 }
 
 search.addEventListener("input", renderPlayers);
 
 function renderServer() {
-    renderPlayers();
-    logStatus();
-    const online = serverInfo.status === "Online";
-    const offline = serverInfo.status === "Offline";
+  renderPlayers();
+  logStatus();
+  const online = serverInfo.status === "Online";
+  const offline = serverInfo.status === "Offline";
 
-    serverStatus.textContent = serverInfo.status;
-    serverStatus.classList.toggle("main_panel_text_status-active", online);
-    serverStatus.classList.toggle("main_panel_text_status-inactive", offline);
-    serverStatus.classList.toggle("restarting", !online && !offline);
-    startButton.disabled = !offline;
-    stopButton.disabled = !online;
-    restartButton.disabled = !online;
+  serverStatus.textContent = serverInfo.status;
+  serverStatus.classList.toggle("main_panel_text_status-active", online);
+  serverStatus.classList.toggle("main_panel_text_status-inactive", offline);
+  serverStatus.classList.toggle("restarting", !online && !offline);
+  startButton.disabled = !offline;
+  stopButton.disabled = !online;
+  restartButton.disabled = !online;
 
-    playerCount.textContent = `${serverInfo.players.length} / ${serverInfo.maxPlayers}`;
-    cpuUsage.textContent = `${serverInfo.cpu}%`;
-    ramUsage.textContent = `${serverInfo.ram} GB / ${serverInfo.maxRam} GB`;
-    tpsValue.textContent = serverInfo.tps.toFixed(1);
+  renderMetrics();
+}
 
-    playerProgressBar.style.width = `${serverInfo.players.length / serverInfo.maxPlayers * 100}%`;
-    cpuProgressBar.style.width = `${serverInfo.cpu}%`;
-    ramProgressBar.style.width = `${serverInfo.ram / serverInfo.maxRam * 100}%`;
-    tpsProgressBar.style.width = `${serverInfo.tps / 20 * 100}%`;
+function renderMetrics() {
+  playerCount.textContent = `${serverInfo.players.length} / ${serverInfo.maxPlayers}`;
+  cpuUsage.textContent = `${serverInfo.cpu}%`;
+  ramUsage.textContent = `${serverInfo.ram} GB / ${serverInfo.maxRam} GB`;
+  tpsValue.textContent = serverInfo.tps.toFixed(1);
+
+  playerProgressBar.style.width = `${(serverInfo.players.length / serverInfo.maxPlayers) * 100}%`;
+  cpuProgressBar.style.width = `${serverInfo.cpu}%`;
+  ramProgressBar.style.width = `${(serverInfo.ram / serverInfo.maxRam) * 100}%`;
+  tpsProgressBar.style.width = `${(serverInfo.tps / 20) * 100}%`;
+  charts.record(serverInfo);
+}
+
+function vary(value, step, min, max) {
+  const delta = Math.round((Math.random() * 2 - 1) * step);
+  return Math.max(min, Math.min(max, value + delta));
+}
+
+function simulateMetrics({ cpu, ram }) {
+  const load = vary(cpu, 12, 8, 96);
+  return {
+    cpu: load,
+    ram: vary(Math.round(ram * 10), 3, 10, serverInfo.maxRam * 10) / 10,
+    tps: (vary(200, 3, 197, 200) - Math.max(0, load - 60)) / 10,
+  };
+}
+
+function sampleMetrics() {
+  if (serverInfo.status === "Online") {
+    Object.assign(serverInfo, simulateMetrics(serverInfo));
+    sampleNumber++;
+    if (sampleNumber % 5 === 0) {
+      const count = vary(
+        serverInfo.players.length,
+        1,
+        0,
+        serverInfo.maxPlayers,
+      );
+      serverInfo.players = demoPlayers.slice(0, count);
+      renderPlayers();
+    }
+  }
+  renderMetrics();
 }
 
 function setStatus(status) {
-    const metrics = status === "Online" ? demoMetrics : emptyMetrics;
-    Object.assign(serverInfo, metrics, { status, players: [] });
-    renderServer();
+  const metrics = status === "Online" ? demoMetrics : emptyMetrics;
+  Object.assign(serverInfo, metrics, { status, players: [] });
+  renderServer();
 }
 
 startButton.addEventListener("click", () => setStatus("Online"));
 stopButton.addEventListener("click", () => {
-    if (!confirmActions.checked || confirm("Остановить сервер?")) setStatus("Offline");
+  if (!confirmActions.checked || confirm("Остановить сервер?")) {
+    setStatus("Offline");
+  }
 });
 restartButton.addEventListener("click", () => {
-    if (confirmActions.checked && !confirm("Перезапустить сервер?")) return;
-    setStatus("Перезапуск…");
-    setTimeout(() => setStatus("Online"), 1500);
+  if (confirmActions.checked && !confirm("Перезапустить сервер?")) return;
+  setStatus("Перезапуск…");
+  setTimeout(() => setStatus("Online"), 1500);
 });
 
+const sampleInterval = 2000;
+let sampleNumber = 0;
+
+// Строим демо-историю назад от текущих значений, чтобы избежать скачка при загрузке.
+function seedDemoHistory() {
+  const now = Date.now();
+  const history = [];
+  let previous = serverInfo;
+  for (
+    let age = sampleInterval;
+    age <= charts.maxPeriod;
+    age += sampleInterval
+  ) {
+    const count = vary(previous.players.length, 1, 0, serverInfo.maxPlayers);
+    previous = {
+      ...simulateMetrics(previous),
+      players: demoPlayers.slice(0, count),
+    };
+    history.push({ time: now - age, metrics: previous });
+  }
+  return history.reverse();
+}
+
+charts.seed(seedDemoHistory());
 renderServer();
+setInterval(sampleMetrics, sampleInterval);
 
 const pages = document.querySelectorAll("[data-page]");
 const links = document.querySelectorAll("nav a");
 
 function showPage() {
-    const current = Array.from(links).find(link => link.hash === location.hash) ?? links[0];
-    for (const page of pages) {
-        page.hidden = page.dataset.page !== current.hash.slice(1);
+  const current =
+    Array.from(links).find((link) => link.hash === location.hash) ?? links[0];
+  for (const page of pages) {
+    page.hidden = page.dataset.page !== current.hash.slice(1);
+  }
+  for (const link of links) {
+    if (link === current) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
     }
-    for (const link of links) {
-        if (link === current) 
-            link.setAttribute("aria-current", "page");
-        else 
-            link.removeAttribute("aria-current");
-    }
-    document.title = `${current.textContent} — MinePanel`;
+  }
+  document.title = `${current.textContent} — MinePanel`;
 }
 
 window.addEventListener("hashchange", showPage);
