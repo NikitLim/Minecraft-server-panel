@@ -1,89 +1,60 @@
+const demoMetrics = { cpu: 24, ram: 2, tps: 20 };
+const emptyMetrics = { cpu: 0, ram: 0, tps: 0 };
 const serverInfo = {
-    name: "Survival Server",
-    version: "Minecraft Vanilla 1.21.3",
     status: "Online",
     players: 12,
     maxPlayers: 20,
-    CPU: "24%",
-    RAM: "2 GB",
-    maxRAM: "8 GB",
-    TPS: "20.0"
-}
+    maxRam: 8,
+    ...demoMetrics
+};
 
 const stopButton = document.getElementById("stopButton");
 const startButton = document.getElementById("startButton");
 const playerCount = document.getElementById("playerCount");
 const cpuUsage = document.getElementById("cpuUsage");
-const ramIsage = document.getElementById("ramUsage");
+const ramUsage = document.getElementById("ramUsage");
 const tpsValue = document.getElementById("tpsValue");
-const serverStatus = document.querySelector(".main_panel_text_status-active");
+const serverStatus = document.getElementById("serverStatus");
 const playerProgressBar = document.getElementById("playerProgressBar");
 const cpuProgressBar = document.getElementById("cpuProgressBar");
 const ramProgressBar = document.getElementById("ramProgressBar");
 const tpsProgressBar = document.getElementById("tpsProgressBar");
 const restartButton = document.getElementById("restartButton");
 
-updateServerInfo();
-updateProgressBars();
+function renderServer() {
+    const online = serverInfo.status === "Online";
+    const offline = serverInfo.status === "Offline";
 
-function updateServerInfo() {
-    playerCount.textContent = `${serverInfo.players} / ${serverInfo.maxPlayers}`;
-    cpuUsage.textContent = serverInfo.CPU;
-    ramIsage.textContent = `${serverInfo.RAM} / ${serverInfo.maxRAM}`;
-    tpsValue.textContent = serverInfo.TPS;
     serverStatus.textContent = serverInfo.status;
+    serverStatus.classList.toggle("main_panel_text_status-active", online);
+    serverStatus.classList.toggle("main_panel_text_status-inactive", offline);
+    serverStatus.classList.toggle("restarting", !online && !offline);
+    startButton.disabled = !offline;
+    stopButton.disabled = !online;
+    restartButton.disabled = !online;
+
+    playerCount.textContent = `${serverInfo.players} / ${serverInfo.maxPlayers}`;
+    cpuUsage.textContent = `${serverInfo.cpu}%`;
+    ramUsage.textContent = `${serverInfo.ram} GB / ${serverInfo.maxRam} GB`;
+    tpsValue.textContent = serverInfo.tps.toFixed(1);
+
+    playerProgressBar.style.width = `${serverInfo.players / serverInfo.maxPlayers * 100}%`;
+    cpuProgressBar.style.width = `${serverInfo.cpu}%`;
+    ramProgressBar.style.width = `${serverInfo.ram / serverInfo.maxRam * 100}%`;
+    tpsProgressBar.style.width = `${serverInfo.tps / 20 * 100}%`;
 }
 
-function startServer() {
-    serverInfo.status = "Online";
-    serverInfo.players = 12;
-    serverInfo.CPU = "24%";
-    serverInfo.RAM = "2 GB";
-    serverInfo.TPS = "20.0";
-    serverStatus.classList.remove("main_panel_text_status-inactive");
-    serverStatus.classList.add("main_panel_text_status-active");
+function setStatus(status) {
+    const metrics = status === "Online" ? demoMetrics : emptyMetrics;
+    Object.assign(serverInfo, metrics, { status, players: 0 });
+    renderServer();
 }
 
-function stopServer() {
-    serverInfo.status = "Offline";
-    serverInfo.players = 0;
-    serverInfo.CPU = "0%";
-    serverInfo.RAM = "0 GB";
-    serverInfo.TPS = "0.0";
-    serverStatus.classList.remove("main_panel_text_status-active");
-    serverStatus.classList.add("main_panel_text_status-inactive");
-}
-
-function updateProgressBars() {
-    playerProgressBar.style.width = `${(serverInfo.players / serverInfo.maxPlayers) * 100}%`;
-    cpuProgressBar.style.width = serverInfo.CPU;
-    ramProgressBar.style.width = `${(parseFloat(serverInfo.RAM) / parseFloat(serverInfo.maxRAM)) * 100}%`;
-    tpsProgressBar.style.width = `${(parseFloat(serverInfo.TPS) / 20.0) * 100}%`;
-}ЁЁЁ
-
-startButton.addEventListener("click", function() {
-    startServer();
-    updateProgressBars();
-    updateServerInfo();
+startButton.addEventListener("click", () => setStatus("Online"));
+stopButton.addEventListener("click", () => setStatus("Offline"));
+restartButton.addEventListener("click", () => {
+    setStatus("Перезапуск…");
+    setTimeout(() => setStatus("Online"), 1500);
 });
 
-stopButton.addEventListener("click", function() {
-    stopServer();
-    updateProgressBars();
-    updateServerInfo();
-});
-
-restartButton.addEventListener("click", function() {
-    if(serverInfo.status === "Online") {
-        stopServer();
-        updateProgressBars();
-        updateServerInfo();
-
-        startServer();
-        updateProgressBars();
-        updateServerInfo();
-        serverInfo.players = 0;
-        updateServerInfo();
-        updateProgressBars();
-    }
-});
+renderServer();
