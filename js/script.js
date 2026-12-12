@@ -56,6 +56,7 @@ const charts = createCharts({
   tps: 20,
 });
 
+/** Фильтрует ники без учёта регистра и обновляет список и число совпадений. */
 function renderPlayers() {
   const query = search.value.trim().toLowerCase();
   const matches = serverInfo.players.filter((name) =>
@@ -73,6 +74,10 @@ function renderPlayers() {
   );
 }
 
+/**
+ * Добавляет статус и время в начало журнала, чтобы свежие события были
+ * сверху.
+ */
 function logStatus() {
   const entry = document.createElement("li");
   entry.textContent = `${new Date().toLocaleTimeString("ru-RU")}  ${serverInfo.status}`;
@@ -81,6 +86,10 @@ function logStatus() {
 
 search.addEventListener("input", renderPlayers);
 
+/**
+ * Обновляет панель при загрузке и смене статуса. Каждый вызов добавляет
+ * запись в журнал.
+ */
 function renderServer() {
   renderPlayers();
   logStatus();
@@ -98,6 +107,7 @@ function renderServer() {
   renderMetrics();
 }
 
+/** Обновляет числа и шкалы в карточках и передаёт тот же замер графикам. */
 function renderMetrics() {
   playerCount.textContent = `${serverInfo.players.length} / ${serverInfo.maxPlayers}`;
   cpuUsage.textContent = `${serverInfo.cpu}%`;
@@ -111,11 +121,19 @@ function renderMetrics() {
   charts.record(serverInfo);
 }
 
+/**
+ * Меняет значение на случайную величину от −step до step и ограничивает
+ * результат диапазоном от min до max.
+ */
 function vary(value, step, min, max) {
   const delta = Math.round((Math.random() * 2 - 1) * step);
   return Math.max(min, Math.min(max, value + delta));
 }
 
+/**
+ * Моделирует следующий замер. В демо при загрузке CPU выше 60 % снижается
+ * TPS.
+ */
 function simulateMetrics({ cpu, ram }) {
   const load = vary(cpu, 12, 8, 96);
   return {
@@ -125,10 +143,15 @@ function simulateMetrics({ cpu, ram }) {
   };
 }
 
+/**
+ * По таймеру обновляет показатели. Пока сервер выключен, записывает нули,
+ * чтобы на графиках был виден простой.
+ */
 function sampleMetrics() {
   if (serverInfo.status === "Online") {
     Object.assign(serverInfo, simulateMetrics(serverInfo));
     sampleNumber++;
+    // Состав игроков может измениться раз в пять замеров работающего сервера.
     if (sampleNumber % 5 === 0) {
       const count = vary(
         serverInfo.players.length,
@@ -143,6 +166,10 @@ function sampleMetrics() {
   renderMetrics();
 }
 
+/**
+ * При смене статуса сбрасывает список игроков и задаёт начальные значения
+ * показателей.
+ */
 function setStatus(status) {
   const metrics = status === "Online" ? demoMetrics : emptyMetrics;
   Object.assign(serverInfo, metrics, { status, players: [] });
@@ -164,7 +191,10 @@ restartButton.addEventListener("click", () => {
 const sampleInterval = 2000;
 let sampleNumber = 0;
 
-// Строим демо-историю назад от текущих значений, чтобы избежать скачка при загрузке.
+/**
+ * Создаёт историю от текущего замера в прошлое, чтобы при загрузке графики
+ * начинались без скачка.
+ */
 function seedDemoHistory() {
   const now = Date.now();
   const history = [];
@@ -181,6 +211,7 @@ function seedDemoHistory() {
     };
     history.push({ time: now - age, metrics: previous });
   }
+  // Для отрисовки слева направо первым нужен самый старый замер.
   return history.reverse();
 }
 
@@ -191,6 +222,10 @@ setInterval(sampleMetrics, sampleInterval);
 const pages = document.querySelectorAll("[data-page]");
 const links = document.querySelectorAll("nav a");
 
+/**
+ * Открывает раздел по хешу в адресе. Если совпадения нет, выбирает первый
+ * пункт меню.
+ */
 function showPage() {
   const current =
     Array.from(links).find((link) => link.hash === location.hash) ?? links[0];

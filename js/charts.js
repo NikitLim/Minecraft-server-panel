@@ -1,3 +1,7 @@
+/**
+ * Создаёт графики с общей историей замеров. В limits заданы верхние границы
+ * шкал.
+ */
 function createCharts(limits) {
   const period = document.getElementById("period");
   const cards = document.querySelectorAll("[data-metric]");
@@ -6,14 +10,26 @@ function createCharts(limits) {
   );
   let samples = [];
 
+  /**
+   * Сохраняет значения на момент замера. Для графика онлайна достаточно числа
+   * игроков.
+   */
   function snapshot({ players, cpu, ram, tps }, time) {
     return { time, players: players.length, cpu, ram, tps };
   }
 
+  /**
+   * Загружает начальную историю от старых замеров к новым. Графики появятся
+   * при первом вызове record.
+   */
   function seed(history) {
     samples = history.map(({ metrics, time }) => snapshot(metrics, time));
   }
 
+  /**
+   * Добавляет замер и обновляет графики. Хранит данные за самый длинный
+   * период, чтобы можно было менять масштаб.
+   */
   function record(metrics) {
     const time = Date.now();
     samples.push(snapshot(metrics, time));
@@ -21,6 +37,10 @@ function createCharts(limits) {
     draw();
   }
 
+  /**
+   * Переводит замеры за выбранный период в координаты SVG. Последний замер
+   * находится у правого края.
+   */
   function draw() {
     const duration = Number(period.value);
     const start = samples.at(-1).time - duration;
@@ -35,6 +55,7 @@ function createCharts(limits) {
         return `${x.toFixed(2)},${y.toFixed(2)}`;
       });
       const line = points.join(" ");
+      // Замыкаем область под линией двумя точками на нижней границе графика.
       const firstX = ((visible[0].time - start) / duration) * 300;
       card.querySelector("polyline").setAttribute("points", line);
       card
