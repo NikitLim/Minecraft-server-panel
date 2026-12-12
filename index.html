@@ -1,12 +1,15 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-mode="demo">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MinePanel</title>
+    <link rel="icon" href="assets/main_icon.png" />
     <link rel="stylesheet" href="css/style.css" />
     <script src="js/charts.js" defer></script>
+    <script src="js/live.js" defer></script>
     <script src="js/script.js" defer></script>
+    <script src="js/console.js" defer></script>
   </head>
   <body>
     <header class="header">
@@ -16,8 +19,8 @@
       </div>
 
       <div class="header_text">
-        <p>Панель управления</p>
-        <p>Minecraft-сервером</p>
+        <p>Панель мониторинга</p>
+        <p>Minecraft-сервера</p>
       </div>
       <div>
         <p class="header_admin">Администратор</p>
@@ -234,10 +237,58 @@
       </section>
       <section class="main_div" data-page="console" hidden>
         <h2 class="header_main">Консоль · Демо</h2>
-        <p>
-          События панели с момента загрузки страницы. Ввод команд недоступен.
-        </p>
-        <ol id="events" role="log"></ol>
+        <div id="consolePanel" hidden>
+          <form id="unlockConsole" class="unlock-box">
+            <h3>Просмотр журнала</h3>
+            <p>
+              Введи значение <code>CONSOLE_KEY</code> из файла
+              <code>.env</code> в папке MinePanel. Ключ открывает доступ к
+              журналу сервера.
+            </p>
+            <div class="console-row">
+              <input
+                type="password"
+                id="consoleKey"
+                aria-label="Ключ консоли"
+                placeholder="Ключ консоли"
+                autocomplete="off"
+                required
+              />
+              <button>Открыть</button>
+            </div>
+            <label class="remember-console"
+              ><input id="rememberConsole" type="checkbox" checked /> Запомнить
+              на 7 дней</label
+            >
+            <p role="alert" id="unlockError"></p>
+          </form>
+          <div id="terminal" hidden>
+            <div class="console-tools">
+              <span id="logState" role="status">Подключение…</span>
+              <label
+                ><input type="checkbox" id="followLog" checked />
+                Автопрокрутка</label
+              >
+              <button id="clearLog">Очистить экран</button>
+              <button id="lockConsole">Выйти</button>
+            </div>
+            <div class="terminal-body">
+              <div
+                id="logLines"
+                role="log"
+                tabindex="0"
+                aria-label="Журнал сервера"
+              ></div>
+            </div>
+            <p class="console-help">
+              Только чтение · Обновление каждые 2 секунды
+            </p>
+          </div>
+        </div>
+        <details id="panelEvents">
+          <summary>События панели</summary>
+          <ol id="events" role="log"></ol>
+        </details>
       </section>
       <section class="main_div" data-page="backups" hidden>
         <h2 class="header_main">Копии · Демо</h2>

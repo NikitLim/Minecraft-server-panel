@@ -1,0 +1,11 @@
+{
+  "name": "minepanel",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.9"
+  }
+}

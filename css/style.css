@@ -349,6 +349,7 @@ body {
 [data-metric="ram"] {
   --accent: #c6a0ff;
 }
+[data-metric="responseMs"],
 [data-metric="tps"] {
   --accent: #ffc56c;
 }
@@ -420,4 +421,148 @@ body {
   .main_panel_info {
     grid-template-columns: 1fr;
   }
+}
+
+.main_panel_buttons[hidden] {
+  display: none;
+}
+html[data-mode="live"] .main_panel_buttons {
+  display: none;
+}
+
+#consolePanel {
+  margin-top: 24px;
+  color: #d5dbea;
+}
+#consolePanel [hidden] {
+  display: none;
+}
+.console-row,
+.console-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.console-tools {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.console-tools label {
+  cursor: pointer;
+}
+#followLog {
+  accent-color: #68e68c;
+}
+#logState {
+  margin-right: auto;
+}
+#logState[data-state="ready"] {
+  color: #68e68c;
+}
+#logState[data-state="error"],
+#unlockError {
+  color: #ff9090;
+}
+#consolePanel button {
+  background: #293141;
+  color: #eef3ff;
+  border: 1px solid #414a5d;
+  border-radius: 8px;
+  font: inherit;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+#consolePanel form button {
+  color: #0d2117;
+  background: #68e68c;
+  font-weight: bold;
+  border: 0;
+}
+#consolePanel button:hover {
+  filter: brightness(1.13);
+}
+#consolePanel button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.unlock-box,
+.terminal-body {
+  border: 1px solid #333e51;
+  border-radius: 14px;
+  background: #0b0f16;
+}
+.unlock-box {
+  padding: 24px;
+  max-width: 620px;
+}
+.unlock-box p:not(:empty) {
+  margin-top: 12px;
+  line-height: 1.55;
+}
+.unlock-box .console-row {
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.console-row input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+}
+#consoleKey {
+  border: 1px solid #475269;
+  border-radius: 8px;
+  padding: 10px;
+  flex-basis: 190px;
+}
+#logLines {
+  height: clamp(260px, 48vh, 640px);
+  overflow: auto;
+  padding: 16px;
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-color: #445069 #0b0f16;
+}
+#logLines div {
+  padding: 2px 0;
+}
+#logLines .warn {
+  color: #ffcf77;
+}
+#logLines .error {
+  color: #ff9090;
+}
+.console-help,
+#panelEvents {
+  color: #adb8cb;
+  line-height: 1.5;
+  font-size: 14px;
+  margin-top: 16px;
+}
+#panelEvents summary {
+  cursor: pointer;
+  width: fit-content;
+  margin-bottom: 10px;
+}
+@media (max-width: 540px) {
+  .unlock-box {
+    padding: 16px;
+  }
+  #logState {
+    width: 100%;
+  }
+}
+
+.remember-console {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-top: 16px;
+  accent-color: #68e68c;
 }

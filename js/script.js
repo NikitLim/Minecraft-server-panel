@@ -49,12 +49,15 @@ const results = document.getElementById("results");
 const events = document.getElementById("events");
 const confirmActions = document.getElementById("confirmActions");
 
-const charts = createCharts({
-  players: serverInfo.maxPlayers,
-  cpu: 100,
-  ram: serverInfo.maxRam,
-  tps: 20,
-});
+const isLive = document.documentElement.dataset.mode === "live";
+const charts = isLive
+  ? null
+  : createCharts({
+      players: serverInfo.maxPlayers,
+      cpu: 100,
+      ram: serverInfo.maxRam,
+      tps: 20,
+    });
 
 /** Фильтрует ники без учёта регистра и обновляет список и число совпадений. */
 function renderPlayers() {
@@ -65,6 +68,13 @@ function renderPlayers() {
   results.textContent = serverInfo.players.length
     ? `Найдено: ${matches.length} из ${serverInfo.players.length}`
     : "Сейчас на сервере нет игроков";
+  if (isLive) {
+    const total = serverInfo.online;
+    if (total == null) results.textContent = "Нет данных об онлайне";
+    else if (total > serverInfo.players.length) {
+      results.textContent = `Онлайн: ${total}. Сервер передал ников: ${serverInfo.players.length}. Найдено: ${matches.length}`;
+    }
+  }
   playerList.replaceChildren(
     ...matches.map((name) => {
       const item = document.createElement("li");
@@ -78,9 +88,9 @@ function renderPlayers() {
  * Добавляет статус и время в начало журнала, чтобы свежие события были
  * сверху.
  */
-function logStatus() {
+function logStatus(status = serverInfo.status) {
   const entry = document.createElement("li");
-  entry.textContent = `${new Date().toLocaleTimeString("ru-RU")}  ${serverInfo.status}`;
+  entry.textContent = `${new Date().toLocaleTimeString("ru-RU")}  ${status}`;
   events.prepend(entry);
 }
 
@@ -176,18 +186,19 @@ function setStatus(status) {
   renderServer();
 }
 
-startButton.addEventListener("click", () => setStatus("Online"));
-stopButton.addEventListener("click", () => {
-  if (!confirmActions.checked || confirm("Остановить сервер?")) {
-    setStatus("Offline");
-  }
-});
-restartButton.addEventListener("click", () => {
-  if (confirmActions.checked && !confirm("Перезапустить сервер?")) return;
-  setStatus("Перезапуск…");
-  setTimeout(() => setStatus("Online"), 1500);
-});
-
+if (!isLive) {
+  startButton.addEventListener("click", () => setStatus("Online"));
+  stopButton.addEventListener("click", () => {
+    if (!confirmActions.checked || confirm("Остановить сервер?")) {
+      setStatus("Offline");
+    }
+  });
+  restartButton.addEventListener("click", () => {
+    if (confirmActions.checked && !confirm("Перезапустить сервер?")) return;
+    setStatus("Перезапуск…");
+    setTimeout(() => setStatus("Online"), 1500);
+  });
+}
 const sampleInterval = 2000;
 let sampleNumber = 0;
 
@@ -215,9 +226,13 @@ function seedDemoHistory() {
   return history.reverse();
 }
 
-charts.seed(seedDemoHistory());
-renderServer();
-setInterval(sampleMetrics, sampleInterval);
+if (isLive) {
+  startMonitoring();
+} else {
+  charts.seed(seedDemoHistory());
+  renderServer();
+  setInterval(sampleMetrics, sampleInterval);
+}
 
 const pages = document.querySelectorAll("[data-page]");
 const links = document.querySelectorAll("nav a");
